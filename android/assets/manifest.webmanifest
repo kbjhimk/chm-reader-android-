@@ -1,0 +1,16 @@
+{
+  "name": "CHM 阅读器",
+  "short_name": "CHM 阅读器",
+  "description": "在手机上导入、阅读、标注和改写 CHM 帮助文档，全部离线在本机完成。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdfbf7",
+  "theme_color": "#b0522c",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

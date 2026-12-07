@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#fdfbf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>CHM 阅读器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 书架 ============ -->
+  <section id="shelf" class="screen">
+    <header class="appbar">
+      <h1>书架</h1>
+      <div class="grow"></div>
+      <button id="btn-demo" class="btn ghost">示例</button>
+      <button id="btn-import" class="btn">＋ 导入 CHM</button>
+    </header>
+    <div id="shelf-list"></div>
+  </section>
+
+  <!-- ============ 阅读器 ============ -->
+  <section id="reader" class="screen hidden">
+    <header class="appbar reader-bar">
+      <button id="btn-back" class="icon-btn" title="返回书架"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+      <div class="titles">
+        <div class="t1" id="rd-title">—</div>
+        <div class="t2" id="rd-chapter"></div>
+      </div>
+      <button id="btn-toc" class="icon-btn" title="目录"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+      <button id="btn-marks" class="icon-btn" title="书签"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg></button>
+      <button id="btn-search" class="icon-btn" title="搜索"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></svg></button>
+      <button id="btn-settings" class="icon-btn" title="设置">Aa</button>
+    </header>
+
+    <div id="viewport">
+      <div id="pagebox">
+        <div id="flow"></div>
+      </div>
+      <canvas id="pen"></canvas>
+    </div>
+
+    <footer class="pager">
+      <button id="prev" class="nav-btn" title="上一页"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5.5L7.5 12 14 18.5"/></svg></button>
+      <div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" id="bar"></div></div></div>
+      <div class="pageno"><b id="pageno">1</b> / <span id="pagetotal">1</span></div>
+      <button id="next" class="nav-btn" title="下一页"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5L16.5 12 10 18.5"/></svg></button>
+    </footer>
+
+    <div class="editbar" id="editbar">
+      <span id="edit-hint">正在编辑段落</span>
+      <span class="grow"></span>
+      <button id="edit-cancel">取消</button>
+      <button id="edit-save">保存</button>
+    </div>
+  </section>
+
+  <!-- ============ 遮罩 / 目录 ============ -->
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="drawer" id="toc-drawer">
+    <div class="dhead">
+      <span>目录</span><span class="grow" style="flex:1"></span>
+      <span id="toc-count" style="font-size:11px;color:var(--ink-2);font-weight:400"></span>
+      <button class="icon-btn" id="toc-close">✕</button>
+    </div>
+    <div class="dbody" id="toc-list"></div>
+  </aside>
+
+  <!-- ============ 设置 ============ -->
+  <div class="sheet" id="sheet-settings">
+    <div class="handle"></div>
+    <div class="shead"><span class="grow">阅读设置</span><button class="icon-btn" data-close="sheet-settings">✕</button></div>
+    <div class="sbody">
+      <div class="row">
+        <span class="label">字号</span>
+        <div class="stepper">
+          <button id="fs-down">A－</button>
+          <span class="val" id="fs-val">18 px</span>
+          <button id="fs-up">A＋</button>
+        </div>
+        <span class="grow"></span>
+        <span class="hint" id="fs-hint">正文基准字号</span>
+      </div>
+
+      <div class="row">
+        <span class="label">行距</span>
+        <div class="seg" id="seg-lh">
+          <button data-v="1.55">紧凑</button>
+          <button data-v="1.75">标准</button>
+          <button data-v="2.05">宽松</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">主题</span>
+        <div class="seg" id="seg-theme">
+          <button data-v="light">纸白</button>
+          <button data-v="sepia">护眼</button>
+          <button data-v="dark">夜间</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label">画笔</span>
+        <div class="grow hint">在页面上手写标注，标注跟随段落保存</div>
+        <div class="toggle" id="tg-pen"></div>
+      </div>
+
+      <div class="row" id="pen-tools">
+        <span class="label">笔迹</span>
+        <div class="swatches" id="swatches"></div>
+        <span class="grow"></span>
+        <button class="btn ghost" id="pen-undo" style="padding:6px 10px;font-size:12px">撤销</button>
+        <button class="btn ghost" id="pen-clear" style="padding:6px 10px;font-size:12px">清本页</button>
+      </div>
+
+      <div class="row">
+        <span class="label">笔宽</span>
+        <input type="range" id="pen-width" min="2" max="16" step="1" value="5">
+        <span class="hint" id="pen-width-val" style="min-width:34px;text-align:right">5</span>
+      </div>
+
+      <div class="row">
+        <span class="label">改文档</span>
+        <div class="grow hint">开启后点击任意段落，可直接改写文字（保存在本机，可导出）</div>
+        <div class="toggle" id="tg-edit"></div>
+      </div>
+
+      <div class="row">
+        <span class="label">导出</span>
+        <button class="btn ghost" id="btn-export" style="font-size:12.5px">导出本书（含修改）</button>
+        <span class="grow"></span>
+      </div>
+
+      <div class="row">
+        <div class="hint" id="book-info" style="line-height:1.8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 书签 ============ -->
+  <div class="sheet" id="sheet-marks">
+    <div class="handle"></div>
+    <div class="shead">
+      <span class="grow">书签</span>
+      <button class="btn" id="mark-add" style="padding:6px 12px;font-size:12.5px">＋ 当前位置</button>
+      <button class="icon-btn" data-close="sheet-marks">✕</button>
+    </div>
+    <div class="sbody" id="marks-list"></div>
+  </div>
+
+  <!-- ============ 搜索 ============ -->
+  <div class="sheet" id="sheet-search">
+    <div class="handle"></div>
+    <div class="shead"><span class="grow">全文搜索</span><button class="icon-btn" data-close="sheet-search">✕</button></div>
+    <div class="sbody">
+      <div class="searchbox">
+        <input id="search-input" type="search" placeholder="输入关键词，回车搜索" enterkeyhint="search">
+        <button class="btn" id="search-go">搜索</button>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">正在解析…</div></div>
+</div>
+
+<input type="file" id="file-input" hidden>
+<script src="main.js"></script>
+</body>
+</html>
